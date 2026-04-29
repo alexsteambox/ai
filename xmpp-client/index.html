@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:;">
+  <title>XMPP Messenger</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Боковая панель -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>💬 XMPP</h1>
+      </div>
+      
+      <!-- Список аккаунтов -->
+      <div class="accounts-section">
+        <button id="addAccountBtn" class="btn btn-primary btn-sm">+ Аккаунт</button>
+        <div id="accountsList" class="accounts-list"></div>
+      </div>
+      
+      <!-- Поиск контактов -->
+      <div class="search-section">
+        <input type="text" id="contactSearch" class="search-input" placeholder="Поиск контактов...">
+      </div>
+      
+      <!-- Список контактов/чатов -->
+      <div class="contacts-section">
+        <button id="addContactBtn" class="btn btn-secondary btn-sm">+ Контакт</button>
+        <button id="createGroupBtn" class="btn btn-secondary btn-sm">+ Группа</button>
+        <div id="contactsList" class="contacts-list"></div>
+      </div>
+      
+      <!-- Настройки -->
+      <div class="settings-section">
+        <button id="settingsBtn" class="btn btn-ghost btn-sm">⚙️ Настройки</button>
+      </div>
+    </aside>
+    
+    <!-- Основная область чата -->
+    <main class="chat-area">
+      <!-- Заголовок чата -->
+      <header class="chat-header" id="chatHeader">
+        <div class="chat-info">
+          <h2 id="chatTitle">Выберите чат</h2>
+          <span id="chatStatus" class="status-indicator"></span>
+        </div>
+        <div class="chat-actions">
+          <button id="callBtn" class="btn btn-icon" title="Звонок">📞</button>
+          <button id="videoCallBtn" class="btn btn-icon" title="Видеозвонок">📹</button>
+          <button id="chatMenuBtn" class="btn btn-icon" title="Меню">⋮</button>
+        </div>
+      </header>
+      
+      <!-- Область сообщений -->
+      <div class="messages-container" id="messagesContainer">
+        <div class="welcome-message" id="welcomeMessage">
+          <div class="welcome-icon">💬</div>
+          <h3>Добро пожаловать в XMPP Messenger!</h3>
+          <p>Выберите контакт или создайте новый чат</p>
+        </div>
+        <div class="messages-list" id="messagesList"></div>
+      </div>
+      
+      <!-- Ввод сообщения -->
+      <footer class="message-input-area" id="messageInputArea">
+        <button id="emojiBtn" class="btn btn-icon" title="Эмодзи">😊</button>
+        <button id="attachBtn" class="btn btn-icon" title="Прикрепить файл">📎</button>
+        <input type="text" id="messageInput" class="message-input" placeholder="Введите сообщение..." disabled>
+        <button id="sendBtn" class="btn btn-primary" id="sendButton" disabled>➤</button>
+      </footer>
+    </main>
+  </div>
+  
+  <!-- Модальное окно добавления аккаунта -->
+  <div id="accountModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Добавить аккаунт</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <form id="accountForm">
+        <div class="form-group">
+          <label for="accountJid">JID (user@server.com)</label>
+          <input type="email" id="accountJid" required placeholder="user@example.com">
+        </div>
+        <div class="form-group">
+          <label for="accountPassword">Пароль</label>
+          <input type="password" id="accountPassword" required>
+        </div>
+        <div class="form-group">
+          <label for="accountServer">Сервер (опционально)</label>
+          <input type="text" id="accountServer" placeholder="example.com">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary modal-cancel">Отмена</button>
+          <button type="submit" class="btn btn-primary">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Модальное окно добавления контакта -->
+  <div id="contactModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Добавить контакт</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <form id="contactForm">
+        <div class="form-group">
+          <label for="contactJid">JID контакта</label>
+          <input type="email" id="contactJid" required placeholder="contact@example.com">
+        </div>
+        <div class="form-group">
+          <label for="contactName">Имя (опционально)</label>
+          <input type="text" id="contactName" placeholder="Имя контакта">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary modal-cancel">Отмена</button>
+          <button type="submit" class="btn btn-primary">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Модальное окно создания группы -->
+  <div id="groupModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Создать группу</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <form id="groupForm">
+        <div class="form-group">
+          <label for="groupName">Название группы</label>
+          <input type="text" id="groupName" required placeholder="Моя группа">
+        </div>
+        <div class="form-group">
+          <label for="groupParticipants">Участники (через запятую)</label>
+          <textarea id="groupParticipants" placeholder="user1@example.com, user2@example.com"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary modal-cancel">Отмена</button>
+          <button type="submit" class="btn btn-primary">Создать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Модальное окно настроек -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Настройки</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <form id="settingsForm">
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="notificationsEnabled">
+            Уведомления
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="minimizeToTray">
+            Сворачивать в трей
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="startOnBoot">
+            Запускать при старте системы
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary modal-cancel">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Панель эмодзи -->
+  <div id="emojiPicker" class="emoji-picker">
+    <div class="emoji-categories">
+      <button class="emoji-category-btn active">😀</button>
+      <button class="emoji-category-btn">❤️</button>
+      <button class="emoji-category-btn">🎉</button>
+      <button class="emoji-category-btn">👍</button>
+    </div>
+    <div class="emoji-grid" id="emojiGrid"></div>
+  </div>
+  
+  <script src="src/renderer.js"></script>
+</body>
+</html>
