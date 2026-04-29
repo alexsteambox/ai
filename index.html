@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тетрис с Магазином</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Главное меню -->
+        <div id="main-menu" class="menu active">
+            <h1>🎮 ТЕТРИС</h1>
+            <button onclick="showScreen('difficulty')">Новая игра</button>
+            <button onclick="showScreen('shop')">🏪 Магазин</button>
+            <button onclick="showScreen('ratings')">🏆 Рейтинг</button>
+            <button onclick="showScreen('stats')">📊 Статистика</button>
+        </div>
+
+        <!-- Выбор сложности -->
+        <div id="difficulty" class="menu">
+            <h2>Выберите сложность</h2>
+            <button onclick="startGame('easy')">🟢 Легкий</button>
+            <button onclick="startGame('medium')">🟡 Средний</button>
+            <button onclick="startGame('hard')">🔴 Сложный</button>
+            <button onclick="showScreen('main-menu')" class="back-btn">← Назад</button>
+        </div>
+
+        <!-- Игровое поле -->
+        <div id="game-screen" class="menu">
+            <div class="game-info">
+                <div class="info-box">
+                    <label>Счет:</label>
+                    <span id="score">0</span>
+                </div>
+                <div class="info-box">
+                    <label>Уровень:</label>
+                    <span id="level">1</span>
+                </div>
+                <div class="info-box">
+                    <label>Рекорд:</label>
+                    <span id="high-score">0</span>
+                </div>
+                <div class="info-box">
+                    <label>Монеты:</label>
+                    <span id="coins">0</span> 💰
+                </div>
+            </div>
+            <canvas id="tetris" width="300" height="600"></canvas>
+            <div class="next-piece">
+                <label>Следующая:</label>
+                <canvas id="next" width="100" height="100"></canvas>
+            </div>
+            <div class="game-controls">
+                <button onclick="pauseGame()" id="pause-btn">⏸️ Пауза</button>
+                <button onclick="endGame()" class="danger-btn">❌ Завершить</button>
+            </div>
+        </div>
+
+        <!-- Пауза -->
+        <div id="pause-screen" class="menu">
+            <h2>⏸️ Пауза</h2>
+            <button onclick="resumeGame()">▶️ Продолжить</button>
+            <button onclick="endGame()">❌ Завершить игру</button>
+            <button onclick="showScreen('main-menu')" class="back-btn">← В меню</button>
+        </div>
+
+        <!-- Конец игры -->
+        <div id="game-over" class="menu">
+            <h2>💀 Игра окончена!</h2>
+            <div class="final-stats">
+                <p>Счет: <span id="final-score">0</span></p>
+                <p>Уровень: <span id="final-level">1</span></p>
+                <p>Заработано монет: <span id="earned-coins">0</span> 💰</p>
+                <p>Новый рейтинг: <span id="new-rating">0</span></p>
+            </div>
+            <button onclick="showScreen('difficulty')">🔄 Играть снова</button>
+            <button onclick="showScreen('main-menu')" class="back-btn">← В меню</button>
+        </div>
+
+        <!-- Магазин -->
+        <div id="shop" class="menu">
+            <h2>🏪 Магазин</h2>
+            <div class="coins-display">Ваши монеты: <span id="shop-coins">0</span> 💰</div>
+            <div class="shop-items">
+                <div class="shop-item" data-item="theme-neon">
+                    <div class="item-icon">🌈</div>
+                    <div class="item-info">
+                        <h4>Неоновая тема</h4>
+                        <p>Яркие неоновые цвета</p>
+                        <button class="buy-btn" onclick="buyItem('theme-neon', 100)">Купить (100)</button>
+                    </div>
+                </div>
+                <div class="shop-item" data-item="theme-dark">
+                    <div class="item-icon">🌙</div>
+                    <div class="item-info">
+                        <h4>Темная тема</h4>
+                        <p>Классическая темная тема</p>
+                        <button class="buy-btn" onclick="buyItem('theme-dark', 50)">Купить (50)</button>
+                    </div>
+                </div>
+                <div class="shop-item" data-item="ghost-piece">
+                    <div class="item-icon">👻</div>
+                    <div class="item-info">
+                        <h4>Призрак</h4>
+                        <p>Показывает куда упадет фигура</p>
+                        <button class="buy-btn" onclick="buyItem('ghost-piece', 150)">Купить (150)</button>
+                    </div>
+                </div>
+                <div class="shop-item" data-item="hold-piece">
+                    <div class="item-icon">🅿️</div>
+                    <div class="item-info">
+                        <h4>Удержание</h4>
+                        <p>Возможность отложить фигуру (клавиша C)</p>
+                        <button class="buy-btn" onclick="buyItem('hold-piece', 200)">Купить (200)</button>
+                    </div>
+                </div>
+                <div class="shop-item" data-item="slow-motion">
+                    <div class="item-icon">🐌</div>
+                    <div class="item-info">
+                        <h4>Замедление</h4>
+                        <p>Фигуры падают медленнее</p>
+                        <button class="buy-btn" onclick="buyItem('slow-motion', 250)">Купить (250)</button>
+                    </div>
+                </div>
+                <div class="shop-item" data-item="double-coins">
+                    <div class="item-icon">💰</div>
+                    <div class="item-info">
+                        <h4>Двойные монеты</h4>
+                        <p>Получайте в 2 раза больше монет</p>
+                        <button class="buy-btn" onclick="buyItem('double-coins', 300)">Купить (300)</button>
+                    </div>
+                </div>
+            </div>
+            <button onclick="showScreen('main-menu')" class="back-btn">← Назад</button>
+        </div>
+
+        <!-- Рейтинг -->
+        <div id="ratings" class="menu">
+            <h2>🏆 Таблица лидеров</h2>
+            <div class="rating-table">
+                <table id="rating-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Имя</th>
+                            <th>Счет</th>
+                            <th>Уровень</th>
+                            <th>Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rating-body">
+                    </tbody>
+                </table>
+            </div>
+            <button onclick="showScreen('main-menu')" class="back-btn">← Назад</button>
+        </div>
+
+        <!-- Статистика -->
+        <div id="stats" class="menu">
+            <h2>📊 Ваша статистика</h2>
+            <div class="stats-container">
+                <div class="stat-box">
+                    <label>Всего игр:</label>
+                    <span id="total-games">0</span>
+                </div>
+                <div class="stat-box">
+                    <label>Всего очков:</label>
+                    <span id="total-score">0</span>
+                </div>
+                <div class="stat-box">
+                    <label>Всего линий:</label>
+                    <span id="total-lines">0</span>
+                </div>
+                <div class="stat-box">
+                    <label>Всего монет:</label>
+                    <span id="total-coins">0</span> 💰
+                </div>
+                <div class="stat-box">
+                    <label>Лучший счет:</label>
+                    <span id="best-score">0</span>
+                </div>
+                <div class="stat-box">
+                    <label>Куплено предметов:</label>
+                    <span id="items-owned">0</span>
+                </div>
+            </div>
+            <button onclick="resetStats()" class="danger-btn">🗑️ Сбросить статистику</button>
+            <button onclick="showScreen('main-menu')" class="back-btn">← Назад</button>
+        </div>
+
+        <!-- Ввод имени для рейтинга -->
+        <div id="name-input" class="menu">
+            <h2>🎉 Новый рекорд!</h2>
+            <p>Введите ваше имя:</p>
+            <input type="text" id="player-name" maxlength="10" placeholder="Ваше имя">
+            <button onclick="saveRating()">Сохранить</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
